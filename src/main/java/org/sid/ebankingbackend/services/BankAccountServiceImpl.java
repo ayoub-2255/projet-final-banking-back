@@ -138,19 +138,15 @@ public class BankAccountServiceImpl implements BankAccountService {
         credit(accountIdDestination,amount,"Transfer from "+accountIdSource);
     }
     @Override
-    public List<BankAccountDTO> bankAccountList(){
-        List<BankAccount> bankAccounts = bankAccountRepository.findAll();
-        List<BankAccountDTO> bankAccountDTOS = bankAccounts.stream().map(bankAccount -> {
-            if (bankAccount instanceof SavingAccount) {
-                SavingAccount savingAccount = (SavingAccount) bankAccount;
-                return dtoMapper.fromSavingBankAccount(savingAccount);
-            } else {
-                CurrentAccount currentAccount = (CurrentAccount) bankAccount;
-                return dtoMapper.fromCurrentBankAccount(currentAccount);
-            }
-        }).collect(Collectors.toList());
-        return bankAccountDTOS;
+    public List<BankAccountDTO> bankAccountList() {
+        List<BankAccount> bankAccounts =
+                bankAccountRepository.findAllWithCustomer();
+
+        return bankAccounts.stream()
+                .map(dtoMapper::fromBankAccount)
+                .collect(Collectors.toList());
     }
+
     @Override
     public CustomerDTO getCustomer(Long customerId) throws CustomerNotFoundException {
         Customer customer = customerRepository.findById(customerId)

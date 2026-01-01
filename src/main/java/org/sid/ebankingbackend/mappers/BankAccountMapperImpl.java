@@ -1,62 +1,73 @@
 package org.sid.ebankingbackend.mappers;
 
-import org.sid.ebankingbackend.dtos.AccountOperationDTO;
-import org.sid.ebankingbackend.dtos.CurrentBankAccountDTO;
-import org.sid.ebankingbackend.dtos.CustomerDTO;
-import org.sid.ebankingbackend.dtos.SavingBankAccountDTO;
-import org.sid.ebankingbackend.entities.AccountOperation;
-import org.sid.ebankingbackend.entities.CurrentAccount;
-import org.sid.ebankingbackend.entities.Customer;
-import org.sid.ebankingbackend.entities.SavingAccount;
+import org.sid.ebankingbackend.dtos.*;
+import org.sid.ebankingbackend.entities.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+
+import java.util.stream.Collectors;
+
 @Service
 public class BankAccountMapperImpl {
-    public CustomerDTO fromCustomer(Customer customer){
-        CustomerDTO customerDTO=new CustomerDTO();
-        BeanUtils.copyProperties(customer,customerDTO);
-        return  customerDTO;
-    }
-    public Customer fromCustomerDTO(CustomerDTO customerDTO){
-        Customer customer=new Customer();
-        BeanUtils.copyProperties(customerDTO,customer);
-        return  customer;
+
+    /* ===================== CUSTOMER ===================== */
+
+    public CustomerDTO fromCustomer(Customer customer) {
+        CustomerDTO dto = new CustomerDTO();
+        BeanUtils.copyProperties(customer, dto);
+
+        if (customer.getBankAccounts() != null) {
+            dto.setBankAccounts(
+                    customer.getBankAccounts()
+                            .stream()
+                            .map(this::fromBankAccount)
+                            .collect(Collectors.toList())
+            );
+        }
+        return dto;
     }
 
-    public SavingBankAccountDTO fromSavingBankAccount(SavingAccount savingAccount){
-        SavingBankAccountDTO savingBankAccountDTO=new SavingBankAccountDTO();
-        BeanUtils.copyProperties(savingAccount,savingBankAccountDTO);
-        savingBankAccountDTO.setCustomerDTO(fromCustomer(savingAccount.getCustomer()));
-        savingBankAccountDTO.setType(savingAccount.getClass().getSimpleName());
-        return savingBankAccountDTO;
+    // ✅ THIS METHOD WAS MISSING — REQUIRED BY SERVICE
+    public Customer fromCustomerDTO(CustomerDTO dto) {
+        Customer customer = new Customer();
+        BeanUtils.copyProperties(dto, customer);
+        return customer;
     }
 
-    public SavingAccount fromSavingBankAccountDTO(SavingBankAccountDTO savingBankAccountDTO){
-        SavingAccount savingAccount=new SavingAccount();
-        BeanUtils.copyProperties(savingBankAccountDTO,savingAccount);
-        savingAccount.setCustomer(fromCustomerDTO(savingBankAccountDTO.getCustomerDTO()));
-        return savingAccount;
+    /* ===================== BANK ACCOUNT ===================== */
+
+    public BankAccountDTO fromBankAccount(BankAccount bankAccount) {
+        BankAccountDTO dto = new BankAccountDTO();
+        dto.setId(bankAccount.getId());
+        dto.setBalance(bankAccount.getBalance());
+        dto.setType(bankAccount.getClass().getSimpleName());
+
+        if (bankAccount.getCustomer() != null) {
+            dto.setCustomerId(bankAccount.getCustomer().getId());
+            dto.setCustomerName(bankAccount.getCustomer().getName());
+        }
+        return dto;
     }
 
-    public CurrentBankAccountDTO fromCurrentBankAccount(CurrentAccount currentAccount){
-        CurrentBankAccountDTO currentBankAccountDTO=new CurrentBankAccountDTO();
-        BeanUtils.copyProperties(currentAccount,currentBankAccountDTO);
-        currentBankAccountDTO.setCustomerDTO(fromCustomer(currentAccount.getCustomer()));
-        currentBankAccountDTO.setType(currentAccount.getClass().getSimpleName());
-        return currentBankAccountDTO;
+    public CurrentBankAccountDTO fromCurrentBankAccount(CurrentAccount account) {
+        CurrentBankAccountDTO dto = new CurrentBankAccountDTO();
+        BeanUtils.copyProperties(account, dto);
+        dto.setType(account.getClass().getSimpleName());
+        return dto;
     }
 
-    public CurrentAccount fromCurrentBankAccountDTO(CurrentBankAccountDTO currentBankAccountDTO){
-        CurrentAccount currentAccount=new CurrentAccount();
-        BeanUtils.copyProperties(currentBankAccountDTO,currentAccount);
-        currentAccount.setCustomer(fromCustomerDTO(currentBankAccountDTO.getCustomerDTO()));
-        return currentAccount;
+    public SavingBankAccountDTO fromSavingBankAccount(SavingAccount account) {
+        SavingBankAccountDTO dto = new SavingBankAccountDTO();
+        BeanUtils.copyProperties(account, dto);
+        dto.setType(account.getClass().getSimpleName());
+        return dto;
     }
 
-    public AccountOperationDTO fromAccountOperation(AccountOperation accountOperation){
-        AccountOperationDTO accountOperationDTO=new AccountOperationDTO();
-        BeanUtils.copyProperties(accountOperation,accountOperationDTO);
-        return accountOperationDTO;
-    }
+    /* ===================== OPERATIONS ===================== */
 
+    public AccountOperationDTO fromAccountOperation(AccountOperation op) {
+        AccountOperationDTO dto = new AccountOperationDTO();
+        BeanUtils.copyProperties(op, dto);
+        return dto;
+    }
 }

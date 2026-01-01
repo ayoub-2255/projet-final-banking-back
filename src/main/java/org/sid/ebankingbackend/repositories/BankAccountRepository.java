@@ -1,8 +1,17 @@
 package org.sid.ebankingbackend.repositories;
 
 import org.sid.ebankingbackend.entities.BankAccount;
-import org.sid.ebankingbackend.entities.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
-public interface BankAccountRepository extends JpaRepository<BankAccount,String> {
+import java.util.List;
+
+public interface BankAccountRepository extends JpaRepository<BankAccount, String> {
+
+    @Query("""
+        select b
+        from BankAccount b
+        join fetch b.customer
+    """)
+    List<BankAccount> findAllWithCustomer();
 }
